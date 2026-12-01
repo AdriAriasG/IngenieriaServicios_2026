@@ -45,7 +45,7 @@ interface AmigosApiService {
 // cliente de retrofit, solo hay uno en toda la app
 object RetrofitClient {
     // url que me da ngrok, tiene que acabar en /
-    private const val BASE_URL = "https://PENDIENTE.ngrok-free.app/"
+    private const val BASE_URL = "https://cupped-stony-efficient.ngrok-free.dev/"
 
     // creo retrofit la primera vez que se usa, con gson para leer el json
     private val retrofit by lazy {
