@@ -45,6 +45,9 @@ dependencies {
     // mapas de openstreetmap
     implementation("org.osmdroid:osmdroid-android:6.1.13")
     implementation("androidx.preference:preference-ktx:1.2.1")
+    // retrofit y gson para consumir el servicio web
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     // viewmodel, livedata y corutinas
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.1")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.1")
