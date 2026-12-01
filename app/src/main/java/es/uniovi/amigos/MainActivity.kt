@@ -1,10 +1,16 @@
 package es.uniovi.amigos
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.widget.EditText
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +27,37 @@ class MainActivity : AppCompatActivity() {
 
     // obtengo el viewmodel, es el mismo aunque gire la pantalla
     private val viewModel: MainViewModel by viewModels()
+
+    // dialogo que pide los permisos al usuario
+    private val requestPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            // esto se ejecuta cuando el usuario responde
+            if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+                Log.d("Permissions", "Permiso de GPS CONCEDIDO")
+                viewModel.startLocationUpdates()
+            } else {
+                Log.d("Permissions", "Permiso de GPS DENEGADO")
+            }
+        }
+
+    // miro si tengo los permisos y si no los pido
+    private fun checkAndRequestLocationPermissions() {
+        val permissionsToRequest = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (permissionsToRequest.all {
+                ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+            }) {
+            Log.d("Permissions", "Permisos ya concedidos. Iniciando GPS.")
+            viewModel.startLocationUpdates()
+        } else {
+            Log.d("Permissions", "No tenemos permisos. Solicitándolos...")
+            requestPermissionLauncher.launch(permissionsToRequest)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +85,14 @@ class MainActivity : AppCompatActivity() {
             Log.d("MainActivity", "¡Observer notificado! Amigos: $listaDeAmigos")
             paintAmigosList(listaDeAmigos)
         }
+
+        // pido los permisos del gps
+        checkAndRequestLocationPermissions()
+
+        // pregunto el nombre, si ya lo se (he girado la pantalla) no
+        if (viewModel.userId == null) {
+            askUserName()
+        }
     }
 
     override fun onResume() {
@@ -58,6 +103,26 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         map?.onPause()
+    }
+
+    // pregunto el nombre al usuario con un dialogo
+    private fun askUserName() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Identificación")
+        builder.setMessage("Introduce tu nombre de usuario:")
+
+        // campo para escribir el nombre
+        val input = EditText(this)
+        builder.setView(input)
+
+        builder.setPositiveButton("Aceptar") { dialog, which ->
+            val name = input.text.toString()
+            // si ha escrito algo se lo paso al viewmodel
+            if (name.isNotBlank()) {
+                viewModel.setUserName(name)
+            }
+        }
+        builder.show()
     }
 
     // centro el mapa en paris con un zoom que muestre europa
