@@ -1,7 +1,10 @@
 package es.uniovi.amigos
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
@@ -27,6 +30,18 @@ class MainActivity : AppCompatActivity() {
 
     // obtengo el viewmodel, es el mismo aunque gire la pantalla
     private val viewModel: MainViewModel by viewModels()
+
+    // recibe los avisos que manda el servicio de firebase
+    private val updateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            // compruebo que es el aviso que me interesa
+            if (intent?.action == "updateFromServer") {
+                Log.d("MainActivity", "¡Aviso de FCM recibido! hay que actualizar amigos...")
+                // pido otra vez la lista de amigos
+                viewModel.getAmigosList()
+            }
+        }
+    }
 
     // dialogo que pide los permisos al usuario
     private val requestPermissionLauncher =
@@ -98,11 +113,20 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         map?.onResume()
+
+        // mientras estoy en primer plano escucho los avisos
+        Log.d("MainActivity", "Registrando el receptor de avisos...")
+        val filter = IntentFilter("updateFromServer")
+        registerReceiver(updateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onPause() {
         super.onPause()
         map?.onPause()
+
+        // al pasar a segundo plano dejo de escucharlos
+        Log.d("MainActivity", "Desregistrando el receptor de avisos...")
+        unregisterReceiver(updateReceiver)
     }
 
     // pregunto el nombre al usuario con un dialogo

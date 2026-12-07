@@ -7,7 +7,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
@@ -27,18 +26,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         Log.d("MainViewModel", "MainViewModel created")
-        startPolling() // empiezo el polling
-    }
-
-    // pido los amigos cada 5 segundos
-    private fun startPolling() {
-        viewModelScope.launch {
-            while (true) {
-                Log.d("Polling", "Timer disparado, pidiendo amigos...")
-                getAmigosList()
-                delay(5000)
-            }
-        }
+        // pido la lista una vez al empezar, despues solo cuando avise firebase
+        getAmigosList()
     }
 
     // pido la lista de amigos al servidor

@@ -1,5 +1,6 @@
 package es.uniovi.amigos
 
+import android.content.Intent
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -9,6 +10,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
         Log.d("FCM", "Mensaje recibido!")
+        // aviso a la activity de que hay cambios en el servidor
+        val intent = Intent("updateFromServer")
+        sendBroadcast(intent)
     }
 
     // se llama cuando firebase me da un token nuevo
