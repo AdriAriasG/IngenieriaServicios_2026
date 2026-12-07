@@ -12,6 +12,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         Log.d("FCM", "Mensaje recibido!")
         // aviso a la activity de que hay cambios en el servidor
         val intent = Intent("updateFromServer")
+        // lo dirijo a mi propia app, desde android 14 si no no llega
+        intent.setPackage(packageName)
         sendBroadcast(intent)
     }
 
