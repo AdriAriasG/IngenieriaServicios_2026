@@ -6,8 +6,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     // avisos del gps
@@ -79,7 +81,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     return@launch
                 }
                 userId = amigo.id
-                Log.d("MainViewModel", "Usuario: $userName, Id: $userId")
+
+                // ya tengo el id, pido el token del dispositivo a firebase
+                val token = FirebaseMessaging.getInstance().token.await()
+                Log.d("MainViewModel", "Usuario: $userName, Id: $userId, Token: $token")
+
+                // guardo el token en el servidor para que me pueda avisar
+                val respuestaToken = RetrofitClient.api.updateAmigoDeviceToken(
+                    amigo.id,
+                    DeviceTokenPayload(token)
+                )
+                Log.d("MainViewModel", "Token enviado: ${respuestaToken.code()}")
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Excepción al buscar a $name", e)
             }

@@ -22,6 +22,11 @@ data class LocationPayload(
     val longi: String
 )
 
+// lo que mando para guardar el token del dispositivo
+data class DeviceTokenPayload(
+    val device: String
+)
+
 // api de mi servidor de amigos
 interface AmigosApiService {
     // pido la lista de amigos
@@ -39,6 +44,13 @@ interface AmigosApiService {
     suspend fun updateAmigoPosition(
         @Path("id") amigoId: Int,
         @Body payload: LocationPayload
+    ): Response<Amigo>
+
+    // guardo el token del dispositivo de un amigo
+    @PUT("api/amigo/{id}")
+    suspend fun updateAmigoDeviceToken(
+        @Path("id") amigoId: Int,
+        @Body payload: DeviceTokenPayload
     ): Response<Amigo>
 }
 
