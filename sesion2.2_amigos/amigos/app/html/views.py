@@ -1,7 +1,8 @@
 from flask import render_template, redirect, url_for, request, abort
 from . import html
 from .. import db
-from ..models import Amigo
+from ..models import Amigo, get_all_devices
+from .. import fcm
 
 @html.route("/amigos")
 def tabla_amigos():
@@ -16,6 +17,8 @@ def delete_amigo(id):
     amigo = Amigo.query.get_or_404(id)
     db.session.delete(amigo)
     db.session.commit()
+    # aviso a los moviles del cambio
+    fcm.notificar_amigos(get_all_devices(), "Amigo borrado")
     # redirijo a la tabla de amigos (codigo 302)
     return redirect(url_for('html.tabla_amigos'))
 
@@ -46,6 +49,7 @@ def save_amigo():
         amigo = Amigo(name=name, lati=lati, longi=longi, device=device)
         db.session.add(amigo)
         db.session.commit()
+        fcm.notificar_amigos(get_all_devices(), "Nuevo amigo")
     else:
         # amigo existente: modifico los campos que lleguen
         amigo = Amigo.query.get_or_404(int(id))
@@ -63,4 +67,5 @@ def save_amigo():
         if device is not None:
             amigo.device = device
         db.session.commit()
+        fcm.notificar_amigos(get_all_devices(), "Amigo modificado")
     return redirect(url_for("html.tabla_amigos"))

@@ -1,7 +1,8 @@
 from flask import request, abort, jsonify
 from .. import db
 from . import api
-from ..models import Amigo
+from ..models import Amigo, get_all_devices
+from .. import fcm
 
 def a_dict(amigo):
     "paso un amigo a diccionario para devolverlo en json"
@@ -53,6 +54,8 @@ def edit_amigo(id):
     # guardo solo si ha cambiado algo
     if name or lati or longi or device is not None:
         db.session.commit()
+        # aviso a todos los moviles de que ha cambiado algo
+        fcm.notificar_amigos(get_all_devices(), "Amigo se mueve")
     return jsonify(a_dict(amigo))
 
 @api.route("/amigo/<int:id>", methods=["DELETE"])
@@ -61,6 +64,7 @@ def delete_amigo(id):
     amigo = Amigo.query.get_or_404(id)
     db.session.delete(amigo)
     db.session.commit()
+    fcm.notificar_amigos(get_all_devices(), "Amigo borrado")
     # no hay nada que devolver: 204 "no content"
     return ('', 204)
 
@@ -83,10 +87,10 @@ def new_amigo():
     amigo = Amigo(name=name, lati=lati, longi=longi)
     db.session.add(amigo)
     db.session.commit()
+    fcm.notificar_amigos(get_all_devices(), "Nuevo amigo")
     return jsonify(a_dict(amigo))
 
 @api.route("/devices")
 def list_devices():
     "devuelvo la lista de device no nulos ni vacios"
-    devices = [a.device for a in Amigo.query.all() if a.device]
-    return jsonify(devices)
+    return jsonify(get_all_devices())

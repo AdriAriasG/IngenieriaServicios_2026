@@ -15,3 +15,5 @@ sesion5_streaming/wowza/conf/LicenseDomainCache.properties
 # cuentas de prosody y claves privadas de los certificados (no se suben)
 sesion6_xmpp/prosody/data/
 sesion6_xmpp/prosody/etc/prosody/certs/*.key
+# credenciales privadas de firebase (sesion 7)
+sesion2.2_amigos/amigos/app/serviceAccount.json

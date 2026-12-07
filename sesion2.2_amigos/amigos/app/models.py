@@ -15,3 +15,7 @@ class Amigo(db.Model):
     # como se muestra un amigo si lo imprimo desde python
     def __repr__(self):
         return "<Amigo[{}]: {}>".format(self.id, self.name)
+
+def get_all_devices():
+    "devuelvo la lista de los device que no esten vacios ni sean nulos"
+    return [a.device for a in Amigo.query.all() if a.device]
